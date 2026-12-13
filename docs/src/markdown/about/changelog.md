@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.14.1
+
+-   **FIX**: XML and HTML filters no longer drop trailing text in captured elements after descending into a non-captured
+    child element (such as `<script>` or `<style>`).
+
 ## 2.14
 
 -   **NEW**: Add `--progress` command line option to show per file progress when `stderr` is a terminal. `spellcheck()`

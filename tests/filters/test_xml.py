@@ -1,4 +1,9 @@
 """Test XML plugin."""
+import unittest
+
+from pyspelling.filters import SourceText
+from pyspelling.filters.html import HtmlFilter
+from pyspelling.filters.xml import XmlFilter
 from .. import util
 
 
@@ -201,3 +206,64 @@ class TestXMLNamespace(util.PluginTestCase):
 
         self.mktemp('test.txt', template, 'utf-8')
         self.assert_spellcheck('.xml.yml', ['aaaa', 'dddd', 'ffff', 'jjjj'])
+
+
+class TestXMLCaptureTrailingText(unittest.TestCase):
+    """Test capturing trailing text after non-captured child elements."""
+
+    def test_html_default_captures_after_script_and_style(self):
+        """Test default `HtmlFilter` captures text following script and style elements."""
+
+        html = (
+            '<p>First <script>var x = 1;</script> Second '
+            '<script src="app.js"></script> Third '
+            '<style>p { color: red; }</style> Fourth</p>'
+        )
+        for mode in ('html', 'html5', 'xhtml'):
+            source = SourceText(html, 'test.html', 'utf-8', 'text')
+            results = HtmlFilter({'mode': mode}).sfilter(source)
+            self.assertEqual([r.text for r in results], ['First Second Third Fourth '])
+
+    def test_html_custom_captures_after_uncaptured_child(self):
+        """Test custom captures keep trailing text while excluding non-captured parents and empty captures."""
+
+        source = SourceText(
+            '<div>Outer <p>First <span>skipme</span> Second</p> Tail</div>',
+            'test.html',
+            'utf-8',
+            'text',
+        )
+        results = HtmlFilter({'captures': ['p']}).sfilter(source)
+        self.assertEqual([r.text for r in results], ['First Second '])
+        self.assertEqual(HtmlFilter({'captures': []}).sfilter(source), [])
+
+    def test_xml_captures_nested_and_comments(self):
+        """Test `XmlFilter` captures trailing text after non-captured children and comments."""
+
+        source = SourceText(
+            '<root>Before <p>Alpha <skip><!-- note -->ignored</skip> Beta '
+            '<inner><keep>Gamma</keep>skipped</inner> Delta</p> After</root>',
+            'test.xml',
+            'utf-8',
+            'text',
+        )
+        results = XmlFilter({'captures': ['p', 'keep'], 'comments': True}).sfilter(source)
+        comments = [r.text for r in results if r.category == 'xmlcomment']
+        content = [r.text for r in results if r.category == 'xmlcontent']
+        self.assertEqual(comments, ['note'])
+        self.assertEqual(content, ['Alpha Beta Gamma Delta '])
+        empty_results = XmlFilter({'captures': []}).sfilter(source)
+        self.assertEqual([(r.category, r.text) for r in empty_results], [('xmlcomment', 'note')])
+        self.assertEqual(XmlFilter({'captures': [], 'comments': False}).sfilter(source), [])
+
+    def test_xml_ignores_inside_uncaptured_child_recovers_parent(self):
+        """Test `XmlFilter` recovers captured parent text after an ignored element inside a non-captured child."""
+
+        source = SourceText(
+            '<root><p>Before <skip>noncap <ign>ignored</ign></skip> After</p></root>',
+            'test.xml',
+            'utf-8',
+            'text',
+        )
+        results = XmlFilter({'captures': ['p'], 'ignores': ['ign']}).sfilter(source)
+        self.assertEqual([r.text for r in results], ['Before After '])

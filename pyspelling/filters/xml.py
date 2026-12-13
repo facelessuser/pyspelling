@@ -289,7 +289,7 @@ class XmlFilter(filters.Filter):
                             capture = True
                         elif parent is last_capture:
                             capture = last_capture_value
-                        elif not (self.captures.match(parent) if self.captures is not None else None):
+                        else:
                             capture = self.captures.match(parent) if self.captures is not None else None
                             last_capture = parent
                             last_capture_value = capture
