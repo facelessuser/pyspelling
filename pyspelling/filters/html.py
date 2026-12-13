@@ -25,7 +25,7 @@ class HtmlFilter(xml.XmlFilter):
     break_tags = {
         # Block level elements (and other blockish elements)
         'address', 'article', 'aside', 'blockquote', 'details', 'dialog', 'dd',
-        'div', 'dl', 'dt'
+        'div', 'dl', 'dt',
         'fieldset', 'figcaption', 'figure', 'footer', 'form', 'h1', 'h2', 'h3',
         'h4', 'h5', 'h6', 'header', 'hgroup', 'hr', 'li', 'main', 'menu', 'nav', 'ol', 'p', 'pre',
         'section', 'ul',

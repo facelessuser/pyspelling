@@ -273,6 +273,12 @@ class XmlFilter(filters.Filter):
                         # so we know how long we should ignore nodes
                         next_good = self.get_last_descendant(node)
                         if next_good is None:
+                            # Nothing follows the ignored tag, so all that is left are its own descendants.
+                            # Comments are captured regardless.
+                            if self.comments:
+                                for child in node.descendants:
+                                    if isinstance(child, bs4.Comment):
+                                        self.extract_string(child, True)
                             break
                 else:
                     self.pop_block(node)
