@@ -208,7 +208,7 @@ class TestHtml5AttrNamespace(util.PluginTestCase):
                   ignores:
                   - '[xlink|href*=forw]'
                   - '[xlink|href="images/sprites.svg#icon-redo"]'
-                  - '[viewbox~="20"]'
+                  - '[viewBox~="20"]'
             """
         ).format(self.tempdir)
         self.mktemp('.html5.yml', config, 'utf-8')
