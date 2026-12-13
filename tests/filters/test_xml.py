@@ -212,7 +212,7 @@ class TestXMLCaptureTrailingText(unittest.TestCase):
     """Test capturing trailing text after non-captured child elements."""
 
     def test_html_default_captures_after_script_and_style(self):
-        """Test default HtmlFilter captures text following script and style elements."""
+        """Test default `HtmlFilter` captures text following script and style elements."""
 
         html = (
             '<p>First <script>var x = 1;</script> Second '
@@ -225,7 +225,7 @@ class TestXMLCaptureTrailingText(unittest.TestCase):
             self.assertEqual([r.text for r in results], ['First Second Third Fourth '])
 
     def test_html_custom_captures_after_uncaptured_child(self):
-        """Test custom captures keep trailing text while excluding uncaptured parents and empty captures."""
+        """Test custom captures keep trailing text while excluding non-captured parents and empty captures."""
 
         source = SourceText(
             '<div>Outer <p>First <span>skipme</span> Second</p> Tail</div>',
@@ -238,7 +238,7 @@ class TestXMLCaptureTrailingText(unittest.TestCase):
         self.assertEqual(HtmlFilter({'captures': []}).sfilter(source), [])
 
     def test_xml_captures_nested_and_comments(self):
-        """Test XmlFilter captures trailing text after non-captured children and comments."""
+        """Test `XmlFilter` captures trailing text after non-captured children and comments."""
 
         source = SourceText(
             '<root>Before <p>Alpha <skip><!-- note -->ignored</skip> Beta '
@@ -257,7 +257,7 @@ class TestXMLCaptureTrailingText(unittest.TestCase):
         self.assertEqual(XmlFilter({'captures': [], 'comments': False}).sfilter(source), [])
 
     def test_xml_ignores_inside_uncaptured_child_recovers_parent(self):
-        """Test XmlFilter recovers captured parent text after an ignored element inside a non-captured child."""
+        """Test `XmlFilter` recovers captured parent text after an ignored element inside a non-captured child."""
 
         source = SourceText(
             '<root><p>Before <skip>noncap <ign>ignored</ign></skip> After</p></root>',
