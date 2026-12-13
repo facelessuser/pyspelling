@@ -267,3 +267,29 @@ class TestXMLCaptureTrailingText(unittest.TestCase):
         )
         results = XmlFilter({'captures': ['p'], 'ignores': ['ign']}).sfilter(source)
         self.assertEqual([r.text for r in results], ['Before After '])
+
+    def test_xml_comments_in_last_ignored_element(self):
+        """Test comments are captured in an ignored element that nothing follows."""
+
+        source = SourceText(
+            '<root>Text <ign>ignored <!-- one --><b>ignored <!-- two --></b></ign></root>',
+            'test.xml',
+            'utf-8',
+            'text',
+        )
+        options = {'captures': ['*'], 'ignores': ['ign']}
+        results = XmlFilter({**options, 'comments': True}).sfilter(source)
+        self.assertEqual(
+            [(r.category, r.text) for r in results],
+            [('xmlcomment', 'one'), ('xmlcomment', 'two'), ('xmlcontent', 'Text ')]
+        )
+        results = XmlFilter({**options, 'comments': False}).sfilter(source)
+        self.assertEqual([(r.category, r.text) for r in results], [('xmlcontent', 'Text ')])
+
+    def test_html_dt_and_fieldset_break(self):
+        """Test that `dt` and `fieldset` are treated as block elements."""
+
+        for tag in ('dt', 'fieldset'):
+            source = SourceText(f'<div>One <{tag}>Two</{tag}> Three</div>', 'test.html', 'utf-8', 'text')
+            results = HtmlFilter({'mode': 'html5'}).sfilter(source)
+            self.assertEqual([r.text for r in results], ['One Three ', 'Two '])

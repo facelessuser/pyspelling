@@ -4,6 +4,8 @@
 
 -   **FIX**: XML and HTML filters no longer drop trailing text in captured elements after descending into a non-captured
     child element (such as `<script>` or `<style>`).
+-   **FIX**: XML and HTML filters no longer drop comments in an ignored element when nothing follows that element.
+-   **FIX**: HTML filter now properly treats `<dt>` and `<fieldset>` as block elements.
 
 ## 2.14
 
