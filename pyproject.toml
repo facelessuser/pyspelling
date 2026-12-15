@@ -22,7 +22,7 @@ dependencies = [
     "soupsieve>=4.1.5",
     "markdown",
     "pyyaml",
-    "wcmatch>=8.5",
+    "wcmatch>=13.0.1",
     "lxml",
     "html5lib"
 ]
