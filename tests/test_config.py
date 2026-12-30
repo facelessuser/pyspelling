@@ -1,5 +1,8 @@
 """Test text plugin."""
 from . import util
+from pyspelling import spellcheck
+from unittest import mock
+import pytest
 from wcmatch._wcparse import PatternLimitException
 
 
@@ -90,6 +93,47 @@ class TestParallel(util.PluginTestCase):
         self.mktemp('test1.txt', '\n'.join(bad_words1 + good_words1), 'utf-8')
         self.mktemp('test2.txt', '\n'.join(bad_words2 + good_words2), 'utf-8')
         self.assert_spellcheck('.parallel.yml', bad_words1 + bad_words2)
+
+
+@pytest.mark.parametrize(('configured', 'requested', 'workers'), [
+    pytest.param(0, None, None, id='automatic-from-config'),
+    pytest.param(1, 0, None, id='automatic-override'),
+    pytest.param(2, None, 2, id='explicit-parallel'),
+    pytest.param(0, 1, 1, id='serial-override'),
+    pytest.param(1, None, 1, id='configured-serial'),
+    pytest.param(2, -1, 1, id='negative-override'),
+])
+def test_worker_selection(tmp_path, monkeypatch, configured, requested, workers):
+    """Zero uses the automatic worker count without changing the spell check results."""
+
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / 'source.txt').write_text('hello begn', encoding='utf-8')
+    config = tmp_path / 'spell.yml'
+    config.write_text(
+        f'jobs: {configured}\n'
+        'matrix:\n'
+        '- name: text\n'
+        '  sources: [source.txt]\n'
+        '  default_encoding: utf-8\n'
+        '  aspell: {lang: en, d: en_US}\n'
+        '  hunspell: {d: en_US}\n',
+        encoding='utf-8'
+    )
+    aspell = util.which(util.ASPELL)
+    checker = 'aspell' if aspell else 'hunspell'
+    binary = aspell or util.which(util.HUNSPELL)
+
+    # Check how the executor is configured without starting a pool sized to the test machine.
+    with mock.patch('pyspelling.ProcessPoolExecutor') as pool:
+        pool.return_value.__enter__.return_value.map.side_effect = map
+        result, = spellcheck(config, checker=checker, binary=binary, jobs=requested)
+
+    assert not result.error
+    assert result.words == ['begn']
+    if workers == 1:
+        pool.assert_not_called()
+    else:
+        pool.assert_called_once_with(max_workers=workers)
 
 
 class TestNoPipeline(util.PluginTestCase):

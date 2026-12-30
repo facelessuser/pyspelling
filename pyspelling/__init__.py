@@ -696,7 +696,7 @@ class SpellingTask:
             total = len(files)
             progress(name, 0, total, None, False)
 
-        if jobs != 1 and jobs > 0:
+        if jobs == 0 or jobs > 1:
             # Use multi-processing to process files concurrently
             with ProcessPoolExecutor(max_workers=jobs if jobs else None) as pool:
                 if progress is not None:
