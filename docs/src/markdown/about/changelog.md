@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.14.2
+
+-   **FIX**: Honor automatic worker selection when `jobs` or `--jobs` is set to `0`.
+
 ## 2.14.1
 
 -   **FIX**: Require the latest `wcmatch` and `soupsieve` for various bug fixes.
